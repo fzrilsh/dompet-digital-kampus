@@ -6,6 +6,7 @@ import {
 } from "../infrastructure/fault-injector.js";
 import { prisma } from "../infrastructure/prisma.js";
 import { AppError } from "../middlewares/error-handler.middleware.js";
+import { isDeadlockError, isUniqueViolation } from "../utils/prisma-error.js";
 import { normalizeNote, transferBodySchema, uuidSchema } from "../validators/transfer.validator.js";
 
 const TRANSACTION_OPTIONS = {
@@ -49,39 +50,6 @@ interface BalanceReturningRow {
 
 function formatRupiah(amount: bigint | number): string {
   return `Rp${new Intl.NumberFormat("id-ID").format(amount)}`;
-}
-
-function extractErrorCodes(err: unknown, depth = 0, seen = new Set<object>()): Set<string> {
-  const codes = new Set<string>();
-  if (depth > 5 || typeof err !== "object" || err === null || seen.has(err)) {
-    return codes;
-  }
-  seen.add(err);
-
-  const record = err as Record<string, unknown>;
-  for (const field of ["code", "originalCode"] as const) {
-    if (typeof record[field] === "string") {
-      codes.add(record[field]);
-    }
-  }
-
-  for (const nested of ["meta", "driverAdapterError", "cause"] as const) {
-    if (record[nested] !== undefined) {
-      for (const code of extractErrorCodes(record[nested], depth + 1, seen)) {
-        codes.add(code);
-      }
-    }
-  }
-
-  return codes;
-}
-
-function isUniqueViolation(codes: Set<string>): boolean {
-  return codes.has("P2002") || codes.has("23505");
-}
-
-function isDeadlockError(codes: Set<string>): boolean {
-  return codes.has("P2034") || codes.has("40P01");
 }
 
 function sleep(ms: number): Promise<void> {
@@ -211,9 +179,7 @@ export class TransferService {
           },
         };
       } catch (err) {
-        const codes = extractErrorCodes(err);
-
-        if (isUniqueViolation(codes)) {
+        if (isUniqueViolation(err)) {
           return this.handleIdempotentReplay({
             senderUserId: input.senderUserId,
             idempotencyKey: input.idempotencyKey,
@@ -224,7 +190,7 @@ export class TransferService {
           });
         }
 
-        if (isDeadlockError(codes) && attempt < MAX_DEADLOCK_RETRIES) {
+        if (isDeadlockError(err) && attempt < MAX_DEADLOCK_RETRIES) {
           await sleep(20 * attempt + Math.floor(Math.random() * 15));
           continue;
         }

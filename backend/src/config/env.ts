@@ -6,6 +6,11 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(8080),
   DATABASE_URL: z.string().min(1, "DATABASE_URL wajib diisi"),
   CORS_ORIGIN: z.string().default("http://localhost:5173"),
+  JWT_SECRET: z.string().min(32, "JWT_SECRET minimal 32 karakter"),
+  JWT_EXPIRES_IN: z
+    .string()
+    .regex(/^\d+[smhd]$/, "JWT_EXPIRES_IN harus berformat angka + satuan, contoh 2h atau 30m")
+    .default("2h"),
   FAULT_INJECTION_ENABLED: z
     .enum(["true", "false"])
     .default("false")

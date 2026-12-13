@@ -1,0 +1,71 @@
+/*
+  Styling memakai Tailwind CSS v4 (plugin @tailwindcss/vite, tanpa tailwind.config.js).
+  Warna dan ukuran ada di blok @theme di bawah. Pakai nama token (bg-primary, text-muted, text-in, ...),
+  jangan warna bawaan Tailwind (blue-600, gray-500, ...), supaya tampilan tetap satu gaya.
+*/
+
+@import 'tailwindcss';
+
+@theme {
+  /* Hapus palet bawaan Tailwind, hanya token di bawah yang tersedia */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-ink: #16211c; /* teks utama */
+  --color-muted: #55625b; /* teks kedua, kontras di atas bg minimal 4.5:1 */
+  --color-bg: #f4f5f2; /* latar halaman */
+  --color-surface: #ffffff; /* kartu dan form */
+  --color-line: #dfe3dd; /* garis pemisah */
+  --color-primary: #1d5c45; /* tombol utama, menu aktif, link */
+  --color-primary-dark: #154634; /* hover tombol utama */
+  --color-primary-soft: #e6efea; /* latar menu aktif, label role */
+  --color-accent: #e9b949; /* hanya garis fokus keyboard */
+  --color-in: #1d7a4c; /* uang masuk (+) */
+  --color-in-soft: #e8f3ec;
+  --color-out: #b4372d; /* uang keluar (-) dan error */
+  --color-out-soft: #fbeceb;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Empat ukuran huruf: label kecil, isi, judul halaman, angka saldo */
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.75rem;
+  --text-saldo: 2.5rem;
+  --text-saldo--line-height: 1.1;
+
+  --radius-control: 6px; /* input dan tombol */
+  --radius-card: 10px; /* kartu */
+
+  --breakpoint-nav: 900px; /* di atas ini menu samping tampil */
+}
+
+@layer base {
+  html {
+    @apply bg-bg font-sans text-base text-ink;
+  }
+
+  /* Garis fokus keyboard memakai warna aksen */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  /* MOTION 1: hormati pengaturan kurangi animasi */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition: none !important;
+    }
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+}

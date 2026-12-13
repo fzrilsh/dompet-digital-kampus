@@ -45,8 +45,19 @@ Prasyarat: Node.js 24 LTS dan Docker Desktop.
 2. Masuk ke folder backend: `cd backend`
 3. Salin konfigurasi: `Copy-Item .env.example .env` (Windows) atau `cp .env.example .env`
 4. Install dependency (otomatis menjalankan `prisma generate`): `npm install`
-5. Jalankan server development: `npm run dev`
-6. Cek `http://localhost:8080/health`, harus muncul `{"status":"ok","database":"up"}`
+5. Terapkan migration ke database: `npx prisma migrate deploy`
+6. Isi data contoh: `npx prisma db seed`
+7. Jalankan server development: `npm run dev`
+8. Cek `http://localhost:8080/health`, harus muncul `{"status":"ok","database":"up"}`
+
+Seed bersifat idempotent, aman dijalankan berulang tanpa membuat data ganda. Akun demo hasil seed (hanya untuk pengujian lokal):
+
+| Username | Password | Role |
+|---|---|---|
+| `admin` | `Admin123!` | ADMIN |
+| `andi` | `User123!` | USER |
+| `budi` | `User123!` | USER |
+| `kantin` | `User123!` | USER |
 
 | Script | Fungsi |
 |---|---|
