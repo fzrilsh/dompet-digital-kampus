@@ -66,3 +66,15 @@ Seed bersifat idempotent, aman dijalankan berulang tanpa membuat data ganda. Aku
 | `npm start` | Menjalankan hasil build |
 | `npm run typecheck` | Cek tipe TypeScript tanpa build |
 | `npm run lint` | Cek gaya kode dengan ESLint |
+| `npm test` | Menjalankan integration test (butuh Docker Desktop menyala) |
+
+## Menjalankan Test
+
+Prasyarat: Docker Desktop menyala.
+
+1. Masuk ke folder backend: `cd backend`
+2. Jalankan: `npm test`
+
+Test memakai Testcontainers: setiap kali dijalankan, container `postgres:17-alpine` sementara dinyalakan, migration diterapkan, data dikosongkan sebelum setiap test, lalu container dihapus setelah selesai. Database development dan file `.env` tidak tersentuh, sehingga test bisa dijalankan tanpa `.env`.
+
+Jika muncul error `No such image: testcontainers/ryuk`, unduh image secara manual: `docker pull testcontainers/ryuk:0.14.0` dan `docker pull postgres:17-alpine`, lalu jalankan ulang `npm test`.
