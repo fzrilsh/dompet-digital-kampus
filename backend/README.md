@@ -66,7 +66,14 @@ Seed bersifat idempotent, aman dijalankan berulang tanpa membuat data ganda. Aku
 | `npm start` | Menjalankan hasil build |
 | `npm run typecheck` | Cek tipe TypeScript tanpa build |
 | `npm run lint` | Cek gaya kode dengan ESLint |
+| `npm run docs:openapi` | Ekspor spesifikasi OpenAPI ke `docs/api/openapi.json` |
 | `npm test` | Menjalankan integration test (butuh Docker Desktop menyala) |
+
+## Dokumentasi API (Swagger)
+
+Saat server berjalan, buka Swagger UI di `http://localhost:8080/api/docs`. Spec mentahnya tersedia di `http://localhost:8080/api/docs/openapi.json`.
+
+Endpoint baru didaftarkan lewat `registry.registerPath(...)` di `src/docs/openapi.ts`. Setelah menambah atau mengubah endpoint, jalankan `npm run docs:openapi` lalu commit `docs/api/openapi.json`.
 
 ## Menjalankan Test
 
