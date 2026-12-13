@@ -1,7 +1,9 @@
 import cors from "cors";
 import express, { type Express } from "express";
+import swaggerUi from "swagger-ui-express";
 import { env } from "./config/env.js";
 import { getHealth } from "./controllers/health.controller.js";
+import { generateOpenApiDocument } from "./docs/openapi.js";
 import { postTransfer } from "./controllers/me/transfers.controller.js";
 import { requireAuth, requireRole } from "./middlewares/auth.middleware.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.middleware.js";
@@ -17,6 +19,12 @@ export function createApp(): Express {
   app.get("/health", getHealth);
   app.use("/api/auth", authRouter);
   app.post("/api/me/transfers", requireAuth, requireRole("USER"), postTransfer);
+
+  const openApiDocument = generateOpenApiDocument();
+  app.get("/api/docs/openapi.json", (_req, res) => {
+    res.json(openApiDocument);
+  });
+  app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
