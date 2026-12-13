@@ -11,6 +11,10 @@ const envSchema = z.object({
     .string()
     .regex(/^\d+[smhd]$/, "JWT_EXPIRES_IN harus berformat angka + satuan, contoh 2h atau 30m")
     .default("2h"),
+  FAULT_INJECTION_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -25,4 +29,5 @@ export const env = {
   corsOrigins: parsed.data.CORS_ORIGIN.split(",")
     .map((origin) => origin.trim())
     .filter(Boolean),
+  faultInjectionEnabled: parsed.data.FAULT_INJECTION_ENABLED && parsed.data.NODE_ENV !== "production",
 };
