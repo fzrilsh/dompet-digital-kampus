@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import UserService from "../../services/user.js";
+import UserService from "../../services/user.service.js";
 import { ok } from "../../utils/response.js";
 
 class UserController {

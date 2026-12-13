@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import AuthService from "../services/auth.js";
+import AuthService from "../services/auth.service.js";
 import { ok } from "../utils/response.js";
 
 class AuthController {

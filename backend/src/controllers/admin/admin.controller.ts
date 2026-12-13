@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
-import AdminService from "../../services/admin.js";
+import AdminService from "../../services/admin.service.js";
 import { created, ok } from "../../utils/response.js";
-import { parseIdempotencyKeyHeader } from "../../validators/idempotency.js";
+import { parseIdempotencyKeyHeader } from "../../validators/transfer.validator.js";
 
 class AdminController {
   static getAllUsers = async (req: Request, res: Response) => {

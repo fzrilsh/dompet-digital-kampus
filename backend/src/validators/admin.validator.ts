@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { emptyToUndefined, paginationSchema } from "./pagination.js";
+import { emptyToUndefined, paginationSchema } from "./pagination.validator.js";
 
 export const usersQuerySchema = paginationSchema.extend({
   search: z.string().trim().max(50, "Kata kunci maksimal 50 karakter").optional(),

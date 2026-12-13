@@ -1,9 +1,9 @@
 import { AppError } from "../middlewares/error-handler.middleware.js";
-import AdminRepository from "../repositories/admin.js";
+import AdminRepository from "../repositories/admin.repository.js";
 import { isDeadlock, isUniqueViolation } from "../utils/prisma-error.js";
-import { adminTransactionsQuerySchema, topupBodySchema, usersQuerySchema } from "../validators/admin.js";
-import { normalizeNote } from "../validators/idempotency.js";
-import { toPaginatedResponse } from "../validators/pagination.js";
+import { adminTransactionsQuerySchema, topupBodySchema, usersQuerySchema } from "../validators/admin.validator.js";
+import { normalizeNote } from "../validators/transfer.validator.js";
+import { toPaginatedResponse } from "../validators/pagination.validator.js";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_DEADLOCK_RETRIES = 3;

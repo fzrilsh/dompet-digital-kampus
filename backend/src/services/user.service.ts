@@ -1,7 +1,7 @@
 import { AppError } from "../middlewares/error-handler.middleware.js";
-import UserRepository from "../repositories/user.js";
-import { toPaginatedResponse } from "../validators/pagination.js";
-import { recipientsQuerySchema, transactionsQuerySchema } from "../validators/user.js";
+import UserRepository from "../repositories/user.repository.js";
+import { toPaginatedResponse } from "../validators/pagination.validator.js";
+import { recipientsQuerySchema, transactionsQuerySchema } from "../validators/user.validator.js";
 
 const findMyWallet = async (userId: string) => {
   const wallet = await UserRepository.findWalletByUserId(userId);

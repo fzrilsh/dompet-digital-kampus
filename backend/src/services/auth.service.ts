@@ -2,9 +2,9 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 import { AppError } from "../middlewares/error-handler.middleware.js";
-import AuthRepository from "../repositories/auth.js";
+import AuthRepository from "../repositories/auth.repository.js";
 import type { AuthenticatedUser } from "../types/express.js";
-import { loginSchema } from "../validators/auth.js";
+import { loginSchema } from "../validators/auth.validator.js";
 
 const DUMMY_HASH = bcrypt.hashSync("dummy-password-untuk-timing", 10);
 

@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - name: Pull image untuk test
+        run: |
+          for attempt in 1 2 3; do
+            docker pull postgres:17-alpine && docker pull testcontainers/ryuk:0.14.0 && exit 0
+            echo "Pull gagal (percobaan $attempt dari 3)"
+            sleep 15
+          done
+          echo "Pull tetap gagal setelah 3 percobaan. Kemungkinan Docker Hub sedang bermasalah, jalankan ulang job ini beberapa menit lagi."
+          exit 1
+      - run: npm test
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Pull image dasar
+        run: |
+          for attempt in 1 2 3; do
+            docker pull node:24-alpine && docker pull nginx:stable-alpine && exit 0
+            echo "Pull gagal (percobaan $attempt dari 3)"
+            sleep 15
+          done
+          echo "Pull tetap gagal setelah 3 percobaan. Kemungkinan Docker Hub sedang bermasalah, jalankan ulang job ini beberapa menit lagi."
+          exit 1
+      - run: cp .env.example .env
+      - run: docker compose build

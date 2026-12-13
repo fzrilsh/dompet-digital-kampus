@@ -17,8 +17,9 @@ const unauthenticated = () => {
 };
 
 export const requireAuth = (req: Request, _res: Response, next: NextFunction) => {
-  const [scheme, token] = req.headers.authorization?.split(" ") ?? [];
-  if (scheme !== "Bearer" || !token) {
+  const parts = req.headers.authorization?.split(" ") ?? [];
+  const [scheme, token] = parts;
+  if (parts.length !== 2 || scheme !== "Bearer" || !token) {
     throw unauthenticated();
   }
 
