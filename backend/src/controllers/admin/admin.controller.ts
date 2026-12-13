@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import AdminService from "../../services/admin.js";
+import AdminService from "../../services/admin.service.js";
 import { ok } from "../../utils/response.js";
 
 class AdminController {

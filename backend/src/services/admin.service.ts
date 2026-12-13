@@ -1,6 +1,6 @@
-import AdminRepository from "../repositories/admin.js";
-import { adminTransactionsQuerySchema, usersQuerySchema } from "../validators/admin.js";
-import { toPaginatedResponse } from "../validators/pagination.js";
+import AdminRepository from "../repositories/admin.repository.js";
+import { adminTransactionsQuerySchema, usersQuerySchema } from "../validators/admin.validator.js";
+import { toPaginatedResponse } from "../validators/pagination.validator.js";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 

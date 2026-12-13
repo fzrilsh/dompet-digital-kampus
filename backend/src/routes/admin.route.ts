@@ -1,6 +1,6 @@
 import { Router } from "express";
-import AdminController from "../controllers/admin/admin.js";
-import { requireAuth, requireRole } from "../middlewares/auth.js";
+import AdminController from "../controllers/admin/admin.controller.js";
+import { requireAuth, requireRole } from "../middlewares/auth.middleware.js";
 
 const adminRouter = Router();
 
