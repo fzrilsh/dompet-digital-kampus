@@ -25,6 +25,7 @@ Aplikasi web dompet digital kampus untuk seleksi IT Division BINUS University (T
 - [Kontrak API](#kontrak-api)
 - [Struktur Monorepo](#struktur-monorepo)
 - [Status Pengembangan dan Persiapan Lokal](#status-pengembangan-dan-persiapan-lokal)
+- [Menjalankan dengan Docker Compose](#menjalankan-dengan-docker-compose)
 - [Aturan Kolaborasi](#aturan-kolaborasi)
 - [Tim dan Pembagian Peran](#tim-dan-pembagian-peran)
 
@@ -108,6 +109,18 @@ Pantau progres pengerjaan dan jadwal tiap task melalui:
 
 - [Board Rencana Kerja (GitHub Projects)](https://github.com/users/fzrilsh/projects/8)
 - [Daftar Milestones dan Backlog](https://github.com/fzrilsh/dompet-digital-kampus/milestones)
+
+## Menjalankan dengan Docker Compose
+
+Prasyarat: Docker Desktop menyala.
+
+1. Di root repo, salin konfigurasi: `Copy-Item .env.example .env` (Windows) atau `cp .env.example .env`, lalu ganti `POSTGRES_PASSWORD`, password di dalam `DATABASE_URL`, dan `JWT_SECRET`.
+2. Jalankan: `docker compose up --build`
+3. Buka `http://localhost:3000`. Backend diakses lewat Nginx di alamat yang sama (`/api` dan `/health`).
+4. Saat container `api` pertama kali menyala, migration dan seed dijalankan otomatis (`MIGRATE_ON_STARTUP`, `SEED_ON_STARTUP`), sehingga akun demo di `backend/README.md` langsung bisa dipakai.
+5. Hentikan dengan `docker compose down`. Data database tetap tersimpan di volume `pgdata`; `docker compose down -v` akan menghapusnya.
+
+Jika build gagal saat mengunduh image (misalnya error `no such host`), unduh manual terlebih dahulu: `docker pull node:24-alpine`, `docker pull nginx:stable-alpine`, dan `docker pull postgres:17-alpine`, lalu jalankan ulang `docker compose up --build`.
 
 ## Aturan Kolaborasi
 
