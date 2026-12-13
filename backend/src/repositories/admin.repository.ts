@@ -3,6 +3,16 @@ import { prisma } from "../infrastructure/prisma.js";
 
 const publicUserSelect = { id: true, username: true, fullName: true } as const;
 
+const TRANSACTION_OPTIONS = { timeout: 15_000, maxWait: 10_000 } as const;
+
+export interface CreateTopupInput {
+  adminId: string;
+  walletId: string;
+  idempotencyKey: string;
+  amount: bigint;
+  note: string | null;
+}
+
 export interface TransactionFilter {
   type?: "TRANSFER" | "TOPUP";
   userId?: string;
@@ -71,6 +81,65 @@ class AdminRepository {
     ]);
 
     return { transactions, totalItems };
+  };
+
+  static findUserWithWallet = async (userId: string) => {
+    return prisma.user.findUnique({
+      where: { id: userId },
+      include: { wallet: { select: { id: true } } },
+    });
+  };
+
+  static createTopup = async (input: CreateTopupInput) => {
+    return prisma.$transaction(async (tx) => {
+      const transaction = await tx.transaction.create({
+        data: {
+          type: "TOPUP",
+          senderWalletId: null,
+          receiverWalletId: input.walletId,
+          amount: input.amount,
+          note: input.note,
+          initiatedByUserId: input.adminId,
+          idempotencyKey: input.idempotencyKey,
+        },
+        select: { id: true, createdAt: true },
+      });
+
+      await tx.$queryRaw`
+        SELECT id FROM wallets WHERE id = ${input.walletId}::uuid FOR NO KEY UPDATE
+      `;
+
+      const creditedRows = await tx.$queryRaw<{ balance: bigint }[]>`
+        UPDATE wallets
+        SET balance = balance + ${input.amount}, updated_at = NOW()
+        WHERE id = ${input.walletId}::uuid
+        RETURNING balance
+      `;
+
+      if (creditedRows.length !== 1) {
+        throw new Error("Gagal memperbarui saldo dompet penerima.");
+      }
+
+      const balanceAfter = creditedRows[0].balance;
+
+      await tx.transaction.update({
+        where: { id: transaction.id },
+        data: { receiverBalanceAfter: balanceAfter },
+      });
+
+      return { transactionId: transaction.id, createdAt: transaction.createdAt, balanceAfter };
+    }, TRANSACTION_OPTIONS);
+  };
+
+  static findByIdempotencyKey = async (adminId: string, idempotencyKey: string) => {
+    return prisma.transaction.findUnique({
+      where: {
+        initiatedByUserId_idempotencyKey: { initiatedByUserId: adminId, idempotencyKey },
+      },
+      include: {
+        receiverWallet: { include: { user: { select: publicUserSelect } } },
+      },
+    });
   };
 }
 
