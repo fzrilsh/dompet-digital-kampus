@@ -20,9 +20,9 @@ export function createApp(): Express {
 
   app.get("/health", getHealth);
   app.use("/api/auth", authRouter);
+  app.post("/api/me/transfers", requireAuth, requireRole("USER"), postTransfer);
   app.use("/api/me", meRouter);
   app.use("/api/admin", adminRouter);
-  app.post("/api/me/transfers", requireAuth, requireRole("USER"), postTransfer);
 
   const openApiDocument = generateOpenApiDocument();
   app.get("/api/docs/openapi.json", (_req, res) => {
