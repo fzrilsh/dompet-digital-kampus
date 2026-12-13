@@ -5,7 +5,7 @@ import { env } from "./config/env.js";
 import { getHealth } from "./controllers/health.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.middleware.js";
 import adminRouter from "./routes/admin.js";
-import authRouter from "./routes/auth.js";
+import authRouter from "./routes/auth.routes.js";
 import meRouter from "./routes/user.js";
 import { generateOpenApiDocument } from "./docs/openapi.js";
 import { postTransfer } from "./controllers/me/transfers.controller.js";
