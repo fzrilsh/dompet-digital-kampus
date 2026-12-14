@@ -10,7 +10,7 @@ import { ErrorBanner } from '../components/ErrorBanner'
 
 function pathAfterLogin(user: User, from?: string): string {
   const home = homePathFor(user.role)
-  return from && from.startsWith(home) ? from : home
+  return from && (from === home || from.startsWith(`${home}/`) || from.startsWith(`${home}?`)) ? from : home
 }
 
 export function LoginPage() {
@@ -28,6 +28,9 @@ export function LoginPage() {
   if (status === 'authenticated' && user) {
     return <Navigate to={pathAfterLogin(user, state.from)} replace />
   }
+
+  // Punya token dan sedang dicek ke E2: tunggu dulu supaya form tidak sempat berkedip
+  if (status === 'loading') return <p className="p-6 text-muted">Memuat data akun...</p>
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

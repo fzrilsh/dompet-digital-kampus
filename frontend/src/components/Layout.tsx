@@ -7,6 +7,7 @@ import { Navbar } from './Navbar'
 
 export function Layout() {
   const { user, logout } = useAuth()
+  // Layout selalu dipasang di dalam <RequireAuth>, jadi user pasti ada
   if (!user) return null
 
   return (

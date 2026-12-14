@@ -27,11 +27,13 @@ export function Navbar({ role }: { role: Role }) {
       className="flex gap-1 overflow-x-auto border-b border-line bg-surface p-2 nav:flex-col nav:border-r nav:border-b-0 nav:p-3"
     >
       {menu.map((item) => (
+        // `end` supaya "/app" tidak ikut aktif saat berada di "/app/transfer"
         <NavLink
           key={item.to}
           to={item.to}
           end
           className={({ isActive }) =>
+            // Menu aktif: warna + huruf tebal + garis kiri di desktop (DESIGN.md bagian Navigasi)
             `flex min-h-11 items-center rounded-control px-3 whitespace-nowrap transition-colors nav:border-l-3 ${
               isActive
                 ? 'bg-primary-soft font-semibold text-primary nav:border-primary'

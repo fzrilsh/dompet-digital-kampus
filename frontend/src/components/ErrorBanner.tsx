@@ -1,9 +1,11 @@
 // Kotak merah untuk menampilkan error dari backend (ProblemDetails) atau error jaringan.
+// Pakai di halaman mana pun: <ErrorBanner error={mutation.error} onRetry={() => query.refetch()} />
 
 import { parseApiError } from '../api/errors'
 
 interface Props {
   error: unknown
+  /** Kalau diisi, muncul tombol "Coba lagi" */
   onRetry?: () => void
 }
 
@@ -14,8 +16,8 @@ export function ErrorBanner({ error, onRetry }: Props) {
       <p className="font-semibold">{message}</p>
       {fieldErrors.length > 0 && (
         <ul className="mt-1 list-disc pl-5 text-sm">
-          {fieldErrors.map((msg) => (
-            <li key={msg}>{msg}</li>
+          {fieldErrors.map((msg, index) => (
+            <li key={`${index}-${msg}`}>{msg}</li>
           ))}
         </ul>
       )}
