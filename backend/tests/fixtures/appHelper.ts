@@ -87,3 +87,15 @@ export async function loginAs(username: string, password: string = DEFAULT_PASSW
   }
   return res.body.accessToken as string;
 }
+
+export function postTransfer(
+  token: string,
+  payload: { recipientUserId: string; amount: number; note?: string | null },
+  idempotencyKey: string = randomUUID(),
+) {
+  return request(app)
+    .post("/api/me/transfers")
+    .set("Authorization", `Bearer ${token}`)
+    .set("Idempotency-Key", idempotencyKey)
+    .send(payload);
+}
