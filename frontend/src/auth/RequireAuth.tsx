@@ -6,7 +6,7 @@ import { ErrorBanner } from '../components/ErrorBanner'
 import { useAuth, type LoginLocationState } from './AuthContext'
 
 export function RequireAuth() {
-  const { status, error, retry } = useAuth()
+  const { status, error, retry, logout } = useAuth()
   const location = useLocation()
 
   if (status === 'loading') return <p className="p-6 text-muted">Memuat data akun...</p>
@@ -14,6 +14,10 @@ export function RequireAuth() {
     return (
       <div className="mx-auto max-w-lg p-6">
         <ErrorBanner error={error} onRetry={retry} />
+        {/* Jalan keluar kalau server tidak kunjung pulih: hapus sesi lalu ke /login */}
+        <button type="button" onClick={logout} className="mt-3 text-sm text-primary underline underline-offset-2">
+          Keluar
+        </button>
       </div>
     )
   }

@@ -1,3 +1,5 @@
+// Menu samping (di HP: deretan menu di bawah header). Isi menu mengikuti role user yang login.
+
 import { NavLink } from 'react-router-dom'
 import type { Role } from '../api/types'
 

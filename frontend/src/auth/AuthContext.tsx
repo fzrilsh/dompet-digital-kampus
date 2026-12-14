@@ -83,6 +83,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const clearSession = useCallback(() => {
     tokenStorage.clear()
     setHasToken(false)
+    // Batalkan request yang masih berjalan supaya hasilnya tidak masuk lagi ke cache setelah dibersihkan
+    void queryClient.cancelQueries()
     queryClient.clear()
   }, [queryClient])
 
@@ -90,6 +92,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (username: string, password: string) => {
       const res = await api.login({ username, password })
       tokenStorage.save(res.accessToken, res.expiresAt)
+      // Buang sisa cache (misalnya E2 yang error) sebelum mengisi data user baru
+      queryClient.clear()
       queryClient.setQueryData(queryKeys.me, res.user)
       setHasToken(true)
       setNotice(null)
@@ -119,7 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [clearSession, navigate])
 
-  const { data: meData, isError: meIsError, error: meError, refetch: refetchMe } = me
+  const { data: meData, isError: meIsError, isFetching: meIsFetching, error: meError, refetch: refetchMe } = me
   const value = useMemo<AuthState>(() => {
     const base = { notice, login, logout, error: null, retry: () => {} }
     if (!hasToken) return { ...base, status: 'guest', user: null }
@@ -127,9 +131,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Token ada tapi E2 gagal karena alasan selain 401 (misalnya server mati): token tidak dihapus,
     // halaman menampilkan pesan error + tombol "Coba lagi". (Kalau 401, handler di atas sudah
     // menghapus token dan pindah ke /login.)
-    if (meIsError) return { ...base, status: 'error', user: null, error: meError, retry: () => void refetchMe() }
+    if (meIsError && !meIsFetching)
+      return { ...base, status: 'error', user: null, error: meError, retry: () => void refetchMe() }
     return { ...base, status: 'loading', user: null }
-  }, [hasToken, meData, meIsError, meError, refetchMe, notice, login, logout])
+  }, [hasToken, meData, meIsError, meIsFetching, meError, refetchMe, notice, login, logout])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

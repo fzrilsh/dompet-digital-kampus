@@ -2,7 +2,7 @@
 // Menu ada di Navbar.tsx. Layout.tsx juga memuat PublicLayout untuk halaman 403 dan 404.
 
 import { Link, Outlet } from 'react-router-dom'
-import { useAuth } from '../auth/AuthContext'
+import { homePathFor, useAuth } from '../auth/AuthContext'
 import { Navbar } from './Navbar'
 
 export function Layout() {
@@ -13,7 +13,9 @@ export function Layout() {
   return (
     <div className="grid min-h-screen grid-cols-1 grid-rows-[auto_auto_1fr] nav:grid-cols-[220px_1fr] nav:grid-rows-[auto_1fr]">
       <header className="col-span-full flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3">
-        <strong className="shrink-0 text-primary">Dompet Digital Kampus</strong>
+        <Link to={homePathFor(user.role)} className="shrink-0 font-semibold text-primary">
+          Dompet Digital Kampus
+        </Link>
         {/* min-w-0 + truncate: nama yang panjang terpotong, label role dan tombol Keluar tetap terlihat */}
         <div className="flex min-w-0 items-center gap-3">
           <span className="hidden min-w-0 truncate text-sm sm:inline" title={user.fullName}>

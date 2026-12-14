@@ -5,7 +5,10 @@ import { Link } from 'react-router-dom'
 import { homePathFor, useAuth } from '../auth/AuthContext'
 
 export function ForbiddenPage() {
-  const { user, logout } = useAuth()
+  const { status, user, logout } = useAuth()
+
+  // Sedang mengecek akun (refresh halaman): tunggu dulu supaya tombol tidak berkedip
+  if (status === 'loading') return <p className="p-6 text-muted">Memuat data akun...</p>
 
   return (
     <div className="mx-auto mt-8 grid max-w-md gap-3 rounded-card border border-line bg-surface p-8 text-center">

@@ -8,6 +8,7 @@ import type { User } from '../api/types'
 import { homePathFor, useAuth, type LoginLocationState } from '../auth/AuthContext'
 import { ErrorBanner } from '../components/ErrorBanner'
 
+/** Setelah login, kembali ke halaman yang tadi mau dibuka, asal halaman itu milik role-nya. */
 function pathAfterLogin(user: User, from?: string): string {
   const home = homePathFor(user.role)
   return from && (from === home || from.startsWith(`${home}/`) || from.startsWith(`${home}?`)) ? from : home
@@ -20,11 +21,13 @@ export function LoginPage() {
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [formError, setFormError] = useState<string | null>(null)
 
   const loginMutation = useMutation({
     mutationFn: () => login(username.trim(), password),
   })
 
+  // Sudah login (atau baru saja berhasil login): pindah ke halaman tujuan
   if (status === 'authenticated' && user) {
     return <Navigate to={pathAfterLogin(user, state.from)} replace />
   }
@@ -36,6 +39,11 @@ export function LoginPage() {
     event.preventDefault()
     // Cegah klik ganda saat request masih jalan
     if (loginMutation.isPending) return
+    if (!username.trim() || !password) {
+      setFormError('Username dan password wajib diisi.')
+      return
+    }
+    setFormError(null)
     loginMutation.mutate()
   }
 
@@ -55,6 +63,12 @@ export function LoginPage() {
         {notice && !loginMutation.isError && (
           <p role="status" className="rounded-control bg-primary-soft px-4 py-3 text-primary">
             {notice}
+          </p>
+        )}
+
+        {formError && (
+          <p role="alert" className="rounded-control border border-out bg-out-soft px-4 py-3 font-semibold text-out">
+            {formError}
           </p>
         )}
 
