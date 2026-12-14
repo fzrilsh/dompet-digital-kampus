@@ -1,10 +1,13 @@
 # Frontend Dompet Digital Kampus (React, TypeScript, Vite)
 
-Kerangka awal (S-04). Semua halaman masih kosong. Isinya dikerjakan di issue berikutnya:
+Status:
 
-- FE-01 (#20): halaman login, auth context, route guard, menu per role, tampilan error
-- FE-02 (#21): Dashboard dan Kirim Saldo
-- FE-03 (#22): Riwayat dan semua halaman Admin
+- S-04 (#45): kerangka awal (selesai)
+- FE-01 (#20): login, auth context, route guard, menu per role, tampilan error (kode selesai, belum diuji bersama backend)
+- FE-02 (#21): Dashboard dan Kirim Saldo (belum dikerjakan di PR ini)
+- FE-03 (#22): Riwayat dan semua halaman Admin (belum dikerjakan)
+
+Frontend tidak memakai data tiruan (mock). Kode memanggil endpoint sesuai kontrak API lewat `/api`. Backend belum disambungkan ke frontend ini; penyambungan dan pengujiannya dikerjakan di INT-01.
 
 Stack: React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, Axios, ESLint, Prettier.
 
@@ -21,6 +24,17 @@ npm run dev
 Buka http://localhost:5173
 
 Request `/api/*` dan `/health` diteruskan Vite ke backend Express (`VITE_BACKEND_URL`, default `http://localhost:8080`). Untuk mengubahnya, salin `.env.example` menjadi `.env`.
+
+Status penyambungan: backend belum disambungkan (INT-01). Cara menjalankan backend ada di `backend/README.md`. Saldo, cari penerima, dan riwayat (E3, E4, E6) baru tersedia di backend setelah PR BE-04 (#54) merge.
+
+Akun seed dari backend (dipakai saat INT-01):
+
+| Username | Password    | Role  | Setelah login |
+| -------- | ----------- | ----- | ------------- |
+| `admin`  | `Admin123!` | ADMIN | `/admin`      |
+| `andi`   | `User123!`  | USER  | `/app`        |
+| `budi`   | `User123!`  | USER  | `/app`        |
+| `kantin` | `User123!`  | USER  | `/app`        |
 
 ## Script
 
@@ -56,11 +70,17 @@ frontend/
    │  ├─ queries.ts      # hook TanStack Query
    │  └─ queryClient.ts  # aturan default retry/cache
    ├─ auth/
+   │  ├─ AuthContext.tsx # AuthProvider + useAuth(): login (E1), cek sesi saat refresh (E2), logout, 401 -> /login, 403 -> /403
+   │  ├─ RequireAuth.tsx # belum login -> /login
+   │  ├─ RequireRole.tsx # role tidak cocok -> /403
    │  └─ tokenStorage.ts # simpan token di localStorage (dipakai client.ts)
    ├─ components/
-   │  ├─ PublicLayout.tsx    # header + link ke semua halaman (dipakai Login dan 404)
-   │  ├─ AppLayout.tsx       # header + menu samping (dipakai halaman USER dan ADMIN)
+   │  ├─ Layout.tsx          # Layout (header: nama, role, Keluar + menu) dan PublicLayout (403, 404)
+   │  ├─ Navbar.tsx          # menu sesuai role
+   │  ├─ ErrorBanner.tsx     # kotak error dari parseApiError()
    │  └─ PlaceholderPage.tsx # isi sementara "halaman ini masih kosong"
+   ├─ utils/
+   │  └─ format.ts       # formatRupiah(), formatDateTimeWib()
    └─ pages/
       ├─ LoginPage.tsx, ForbiddenPage.tsx, NotFoundPage.tsx
       ├─ user/           # DashboardPage, TransferPage, HistoryPage
@@ -69,18 +89,18 @@ frontend/
 
 ## Daftar Halaman
 
-Semua halaman masih kosong dan belum dijaga login. Buka `/login` lalu pakai link di header untuk melihat semuanya.
+Halaman `/app/*` hanya untuk USER dan `/admin/*` hanya untuk ADMIN. Belum login diarahkan ke `/login`, role lain ke `/403`. Respons 401 dari backend menghapus token dan kembali ke `/login` dengan pesan "Sesi berakhir, silakan login lagi".
 
 | Alamat                | Halaman         | Layout       | Dikerjakan di |
 | --------------------- | --------------- | ------------ | ------------- |
-| `/`                   | (ke `/login`)   | -            | FE-01 (#20)   |
-| `/login`              | Login           | PublicLayout | FE-01 (#20)   |
-| `/app`                | Dashboard       | AppLayout    | FE-02 (#21)   |
-| `/app/transfer`       | Kirim saldo     | AppLayout    | FE-02 (#21)   |
-| `/app/history`        | Riwayat         | AppLayout    | FE-03 (#22)   |
-| `/admin`              | Daftar pengguna | AppLayout    | FE-03 (#22)   |
-| `/admin/topup`        | Top up          | AppLayout    | FE-03 (#22)   |
-| `/admin/transactions` | Semua transaksi | AppLayout    | FE-03 (#22)   |
+| `/`                   | (sesuai role)   | -            | FE-01 (#20)   |
+| `/login`              | Login           | -            | FE-01 (#20)   |
+| `/app`                | Dashboard       | Layout       | FE-02 (#21)   |
+| `/app/transfer`       | Kirim saldo     | Layout       | FE-02 (#21)   |
+| `/app/history`        | Riwayat         | Layout       | FE-03 (#22)   |
+| `/admin`              | Daftar pengguna | Layout       | FE-03 (#22)   |
+| `/admin/topup`        | Top up          | Layout       | FE-03 (#22)   |
+| `/admin/transactions` | Semua transaksi | Layout       | FE-03 (#22)   |
 | `/403`                | 403             | PublicLayout | FE-01 (#20)   |
 | alamat lain           | 404             | PublicLayout | -             |
 

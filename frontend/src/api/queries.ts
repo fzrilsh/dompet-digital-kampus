@@ -15,6 +15,7 @@ import type { AdminTransactionFilter, TopupRequest, TransferRequest } from './ty
 
 /** Semua key query di satu tempat supaya mudah di-invalidate. */
 export const queryKeys = {
+  me: ['auth', 'me'] as const,
   wallet: ['me', 'wallet'] as const,
   recipients: (search: string) => ['me', 'recipients', search] as const,
   myTransactionsAll: ['me', 'transactions'] as const,
