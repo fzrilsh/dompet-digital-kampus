@@ -10,6 +10,10 @@ const rupiahFormatter = new Intl.NumberFormat('id-ID', {
   maximumFractionDigits: 0,
 })
 
+const integerFormatter = new Intl.NumberFormat('id-ID', {
+  maximumFractionDigits: 0,
+})
+
 const wibFormatter = new Intl.DateTimeFormat('id-ID', {
   timeZone: 'Asia/Jakarta',
   dateStyle: 'medium',
@@ -19,6 +23,17 @@ const wibFormatter = new Intl.DateTimeFormat('id-ID', {
 /** 15000 -> "Rp 15.000" */
 export function formatRupiah(amount: number): string {
   return rupiahFormatter.format(amount)
+}
+
+/** 15000 -> "15.000" (tanpa simbol Rp, untuk input nominal) */
+export function formatIntegerId(amount: number): string {
+  return integerFormatter.format(amount)
+}
+
+/** "15.000" atau "15000" -> 15000. Isian kosong -> null. */
+export function parseAmount(text: string): number | null {
+  const digits = text.replace(/\D/g, '')
+  return digits === '' ? null : Number(digits)
 }
 
 /** "2026-12-10T03:15:00Z" -> "10 Des 2026, 10.15 WIB" */

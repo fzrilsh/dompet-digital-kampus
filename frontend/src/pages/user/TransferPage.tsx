@@ -13,7 +13,7 @@ import { useCreateTransfer, useMyWallet, useRecipients } from '../../api/queries
 import type { Recipient, TransferResponse } from '../../api/types'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ErrorBanner } from '../../components/ErrorBanner'
-import { formatDateTimeWib, formatRupiah } from '../../utils/format'
+import { formatDateTimeWib, formatIntegerId, formatRupiah, parseAmount } from '../../utils/format'
 import { newIdempotencyKey } from '../../utils/idempotency'
 
 // Batas dari kontrak API (E4, E5)
@@ -21,14 +21,6 @@ const MIN_AMOUNT = 1
 const MAX_AMOUNT = 5_000_000
 const MAX_NOTE = 140
 const MAX_SEARCH = 50
-
-const numberFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 })
-
-/** "15.000" atau "15000" -> 15000. Isian kosong -> null. */
-function parseAmount(text: string): number | null {
-  const digits = text.replace(/\D/g, '')
-  return digits === '' ? null : Number(digits)
-}
 
 /** Tunggu user berhenti mengetik sebentar sebelum mencari, supaya tidak request di setiap huruf. */
 function useDebouncedValue<T>(value: T, delayMs: number): T {
@@ -171,7 +163,7 @@ export function TransferPage() {
                 onChange={(e) => {
                   const next = parseAmount(e.target.value)
                   // Maksimal 8 digit: cukup untuk menampilkan pesan "Nominal maksimal" kalau lewat batas
-                  setAmountText(next === null ? '' : numberFormatter.format(Math.min(next, 99_999_999)))
+                  setAmountText(next === null ? '' : formatIntegerId(Math.min(next, 99_999_999)))
                   setFieldErrors((prev) => ({ ...prev, amount: undefined }))
                   onFormChange()
                 }}
