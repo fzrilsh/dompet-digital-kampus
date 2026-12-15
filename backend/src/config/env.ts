@@ -15,6 +15,11 @@ const envSchema = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((value) => value === "true"),
+  RATE_LIMIT_ENABLED: z.enum(["true", "false"]).optional(),
+  RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(10),
+  RATE_LIMIT_TRANSFER_PER_WINDOW: z.coerce.number().int().positive().default(5),
+  RATE_LIMIT_TOPUP_PER_WINDOW: z.coerce.number().int().positive().default(10),
+  RATE_LIMIT_LOGIN_PER_WINDOW: z.coerce.number().int().positive().default(10),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -24,10 +29,22 @@ if (!parsed.success) {
   process.exit(1);
 }
 
+const rateLimitEnabled =
+  parsed.data.RATE_LIMIT_ENABLED !== undefined
+    ? parsed.data.RATE_LIMIT_ENABLED === "true"
+    : parsed.data.NODE_ENV !== "test";
+
 export const env = {
   ...parsed.data,
   corsOrigins: parsed.data.CORS_ORIGIN.split(",")
     .map((origin) => origin.trim())
     .filter(Boolean),
   faultInjectionEnabled: parsed.data.FAULT_INJECTION_ENABLED && parsed.data.NODE_ENV !== "production",
+  rateLimit: {
+    enabled: rateLimitEnabled,
+    windowMs: parsed.data.RATE_LIMIT_WINDOW_SECONDS * 1000,
+    loginMax: parsed.data.RATE_LIMIT_LOGIN_PER_WINDOW,
+    transferMax: parsed.data.RATE_LIMIT_TRANSFER_PER_WINDOW,
+    topupMax: parsed.data.RATE_LIMIT_TOPUP_PER_WINDOW,
+  },
 };
