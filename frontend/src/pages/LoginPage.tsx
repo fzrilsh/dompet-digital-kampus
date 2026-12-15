@@ -41,6 +41,7 @@ export function LoginPage() {
     if (loginMutation.isPending) return
     if (!username.trim() || !password) {
       setFormError('Username dan password wajib diisi.')
+      loginMutation.reset()
       return
     }
     setFormError(null)
