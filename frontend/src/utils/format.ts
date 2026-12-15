@@ -1,5 +1,3 @@
-import type { MyTransaction } from '../api/types'
-
 // Format angka dan waktu untuk ditampilkan ke user (RENCANA 11.3).
 // - Uang dari backend selalu integer rupiah, contoh 15000 -> "Rp 15.000"
 // - Waktu dari backend selalu ISO-8601 UTC, ditampilkan dalam WIB (Asia/Jakarta)
@@ -26,10 +24,4 @@ export function formatDateTimeWib(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return '-'
   return `${wibFormatter.format(date)} WIB`
-}
-
-/** TRANSFER keluar -> "Kirim saldo", TRANSFER masuk -> "Terima saldo", TOPUP -> "Top up" */
-export function transactionTypeLabel(tx: Pick<MyTransaction, 'type' | 'direction'>): string {
-  if (tx.type === 'TOPUP') return 'Top up'
-  return tx.direction === 'OUT' ? 'Kirim saldo' : 'Terima saldo'
 }
