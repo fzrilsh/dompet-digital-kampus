@@ -15,6 +15,16 @@ const envSchema = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((value) => value === "true"),
+  REDIS_URL: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value ? value : undefined))
+    .refine(
+      (value) => value === undefined || value.startsWith("redis://") || value.startsWith("rediss://"),
+      "REDIS_URL harus diawali redis:// atau rediss://",
+    ),
+  IDEMPOTENCY_CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(86_400),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -30,4 +40,6 @@ export const env = {
     .map((origin) => origin.trim())
     .filter(Boolean),
   faultInjectionEnabled: parsed.data.FAULT_INJECTION_ENABLED && parsed.data.NODE_ENV !== "production",
+  redisUrl: parsed.data.REDIS_URL,
+  idempotencyCacheTtlSeconds: parsed.data.IDEMPOTENCY_CACHE_TTL_SECONDS,
 };

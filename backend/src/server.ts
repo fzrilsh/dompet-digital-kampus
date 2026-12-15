@@ -1,5 +1,6 @@
 import { createApp } from "./app.js";
 import { env } from "./config/env.js";
+import { idempotencyCache } from "./infrastructure/idempotency-cache.js";
 import { prisma } from "./infrastructure/prisma.js";
 
 const server = createApp().listen(env.PORT, () => {
@@ -9,7 +10,7 @@ const server = createApp().listen(env.PORT, () => {
 function shutdown(signal: string): void {
   console.log(`${signal} diterima, server dimatikan...`);
   server.close(async () => {
-    await prisma.$disconnect();
+    await Promise.allSettled([prisma.$disconnect(), idempotencyCache.close()]);
     process.exit(0);
   });
   setTimeout(() => process.exit(1), 10_000).unref();
