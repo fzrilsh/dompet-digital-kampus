@@ -74,7 +74,18 @@ export function TransferPage() {
   function selectRecipient(next: Recipient) {
     if (next.id !== recipient?.id) onFormChange()
     setRecipient(next)
+    // Kolom cari diisi username lengkap, daftar hasil ditutup (lihat RecipientPicker)
+    setSearch(next.username)
     setFieldErrors((prev) => ({ ...prev, recipient: undefined }))
+  }
+
+  /** Mengetik lagi setelah memilih: pilihan dibatalkan dan pencarian dibuka lagi. */
+  function changeSearch(value: string) {
+    setSearch(value)
+    if (recipient) {
+      setRecipient(null)
+      onFormChange()
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -139,7 +150,7 @@ export function TransferPage() {
         <form onSubmit={handleSubmit} noValidate className="grid gap-5 rounded-card border border-line bg-surface p-5">
           <RecipientPicker
             search={search}
-            onSearchChange={setSearch}
+            onSearchChange={changeSearch}
             selected={recipient}
             onSelect={selectRecipient}
             error={fieldErrors.recipient}
@@ -242,10 +253,13 @@ interface RecipientPickerProps {
   error?: string
 }
 
-/** Kolom cari penerima + daftar hasil E4 (maks 10 akun, urut username). */
+/**
+ * Kolom cari penerima + daftar hasil E4 (maks 10 akun, urut username).
+ * Setelah penerima dipilih, daftar ditutup dan E4 tidak dipanggil sampai user mengetik lagi.
+ */
 function RecipientPicker({ search, onSearchChange, selected, onSelect, error }: RecipientPickerProps) {
   const debouncedSearch = useDebouncedValue(search.trim(), 300)
-  const recipients = useRecipients(debouncedSearch)
+  const recipients = useRecipients(debouncedSearch, !selected)
   const listId = useId()
 
   return (
@@ -263,54 +277,49 @@ function RecipientPicker({ search, onSearchChange, selected, onSelect, error }: 
         placeholder="Cari username atau nama"
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}
-        aria-controls={listId}
+        aria-controls={selected ? undefined : listId}
         aria-invalid={error ? true : undefined}
         className="min-h-11 rounded-control border border-line bg-surface px-3"
       />
 
-      <div
-        id={listId}
-        role="group"
-        aria-label="Hasil pencarian penerima"
-        className="rounded-control border border-line"
-      >
-        {(recipients.isPending || (recipients.isError && recipients.isFetching)) && (
-          <p className="px-3 py-3 text-sm text-muted">Mencari penerima...</p>
-        )}
-        {recipients.isError && !recipients.isFetching && (
-          <div className="p-2">
-            <ErrorBanner error={recipients.error} onRetry={() => recipients.refetch()} />
-          </div>
-        )}
-        {recipients.data && recipients.data.length === 0 && (
-          <p className="px-3 py-3 text-sm text-muted">Tidak ada penerima yang cocok. Coba kata lain.</p>
-        )}
-        {recipients.data && recipients.data.length > 0 && (
-          <ul className="max-h-60 overflow-y-auto">
-            {recipients.data.map((item) => {
-              const isSelected = item.id === selected?.id
-              return (
+      {!selected && (
+        <div
+          id={listId}
+          role="group"
+          aria-label="Hasil pencarian penerima"
+          className="rounded-control border border-line"
+        >
+          {(recipients.isPending || (recipients.isError && recipients.isFetching)) && (
+            <p className="px-3 py-3 text-sm text-muted">Mencari penerima...</p>
+          )}
+          {recipients.isError && !recipients.isFetching && (
+            <div className="p-2">
+              <ErrorBanner error={recipients.error} onRetry={() => recipients.refetch()} />
+            </div>
+          )}
+          {recipients.data && recipients.data.length === 0 && (
+            <p className="px-3 py-3 text-sm text-muted">Tidak ada penerima yang cocok. Coba kata lain.</p>
+          )}
+          {recipients.data && recipients.data.length > 0 && (
+            <ul className="max-h-60 overflow-y-auto">
+              {recipients.data.map((item) => (
                 <li key={item.id} className="border-b border-line last:border-b-0">
                   <button
                     type="button"
                     onClick={() => onSelect(item)}
-                    aria-pressed={isSelected}
-                    className={`flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors ${
-                      isSelected ? 'bg-primary-soft' : 'hover:bg-bg'
-                    }`}
+                    className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-bg"
                   >
                     <span className="min-w-0 [overflow-wrap:anywhere]">
                       <span className="font-semibold">{item.username}</span>
                       <span className="text-muted"> · {item.fullName}</span>
                     </span>
-                    {isSelected && <span className="shrink-0 text-sm font-semibold text-primary">Dipilih</span>}
                   </button>
                 </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       {error && <span className="text-sm text-out">{error}</span>}
       {selected && !error && (
