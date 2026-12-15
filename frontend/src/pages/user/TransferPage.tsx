@@ -7,7 +7,7 @@
 //   4. Tombol Bayar nonaktif dan menampilkan "Memproses..." selama request berjalan.
 //   5. 200 + Idempotent-Replayed: true ditampilkan sebagai transaksi berhasil.
 
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useCreateTransfer, useMyWallet, useRecipients } from '../../api/queries'
 import type { Recipient, TransferResponse } from '../../api/types'
@@ -24,7 +24,7 @@ const MAX_SEARCH = 50
 
 const numberFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 })
 
-/* "15.000" atau "15000" -> 15000. Isian kosong -> null. */
+/** "15.000" atau "15000" -> 15000. Isian kosong -> null. */
 function parseAmount(text: string): number | null {
   const digits = text.replace(/\D/g, '')
   return digits === '' ? null : Number(digits)
@@ -55,11 +55,13 @@ export function TransferPage() {
   const [note, setNote] = useState('')
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [confirmOpen, setConfirmOpen] = useState(false)
- 
-  //Idempotency-Key untuk isi form saat ini. null = belum pernah menekan Bayar sejak form terakhir diubah
+  // Idempotency-Key untuk isi form saat ini. null = belum pernah menekan Bayar sejak form terakhir diubah.
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null)
-  //Hasil transfer yang berhasil (201 atau 200 replay)
+  // Hasil transfer yang berhasil (201 atau 200 replay)
   const [result, setResult] = useState<{ data: TransferResponse; replayed: boolean } | null>(null)
+
+  // Guard sinkron anti klik ganda: state React baru berubah setelah render, ref berubah seketika
+  const payingRef = useRef(false)
 
   const amount = parseAmount(amountText)
 
@@ -87,7 +89,8 @@ export function TransferPage() {
   }
 
   function handlePay() {
-    if (!recipient || amount === null || transfer.isPending) return
+    if (!recipient || amount === null || transfer.isPending || payingRef.current) return
+    payingRef.current = true
     // Pakai key yang sudah ada (Bayar ulang setelah gagal jaringan), atau buat baru
     const key = idempotencyKey ?? newIdempotencyKey()
     setIdempotencyKey(key)
@@ -105,6 +108,9 @@ export function TransferPage() {
         },
         // Error ditampilkan di form (kotak merah di atas tombol Kirim), key disimpan untuk Bayar ulang
         onError: () => setConfirmOpen(false),
+        onSettled: () => {
+          payingRef.current = false
+        },
       },
     )
   }
@@ -116,7 +122,7 @@ export function TransferPage() {
       <div className="grid gap-1">
         <h1 className="text-title font-semibold">Kirim saldo</h1>
         <p className="text-muted">
-          {wallet.isPending && 'Memuat saldo...'}
+          {(wallet.isPending || (wallet.isError && wallet.isFetching)) && 'Memuat saldo...'}
           {wallet.data && (
             <>
               Saldo kamu:{' '}
@@ -124,7 +130,7 @@ export function TransferPage() {
             </>
           )}
         </p>
-        {wallet.isError && <ErrorBanner error={wallet.error} onRetry={() => wallet.refetch()} />}
+        {wallet.isError && !wallet.isFetching && <ErrorBanner error={wallet.error} onRetry={() => wallet.refetch()} />}
       </div>
 
       {result ? (
@@ -268,8 +274,10 @@ function RecipientPicker({ search, onSearchChange, selected, onSelect, error }: 
         aria-label="Hasil pencarian penerima"
         className="rounded-control border border-line"
       >
-        {recipients.isPending && <p className="px-3 py-3 text-sm text-muted">Mencari penerima...</p>}
-        {recipients.isError && (
+        {(recipients.isPending || (recipients.isError && recipients.isFetching)) && (
+          <p className="px-3 py-3 text-sm text-muted">Mencari penerima...</p>
+        )}
+        {recipients.isError && !recipients.isFetching && (
           <div className="p-2">
             <ErrorBanner error={recipients.error} onRetry={() => recipients.refetch()} />
           </div>

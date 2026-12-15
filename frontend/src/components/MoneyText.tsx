@@ -1,4 +1,5 @@
-//Jumlah uang dengan tanda + / - dan warna masuk/keluar
+// Jumlah uang dengan tanda + / - dan warna masuk/keluar (DESIGN.md: motif identitas).
+// Warna tidak berdiri sendiri: selalu ada tanda + atau - di depan angka.
 
 import { formatRupiah } from '../utils/format'
 

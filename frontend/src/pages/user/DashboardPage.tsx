@@ -25,15 +25,11 @@ function BalanceCard() {
     <div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
       <div className="grid min-w-0 gap-1">
         <p className="text-sm text-muted">Saldo kamu</p>
-        {wallet.isPending && (
+        {(wallet.isPending || (wallet.isError && wallet.isFetching)) && (
           <p className="flex min-h-11 items-center text-muted">Memuat saldo...</p>
         )}
-        {wallet.isError && <ErrorBanner error={wallet.error} onRetry={() => wallet.refetch()} />}
-        {wallet.data && (
-          <>
-            <p className="text-saldo font-bold tabular-nums">{formatRupiah(wallet.data.balance)}</p>
-          </>
-        )}
+        {wallet.isError && !wallet.isFetching && <ErrorBanner error={wallet.error} onRetry={() => wallet.refetch()} />}
+        {wallet.data && <p className="text-saldo font-bold tabular-nums">{formatRupiah(wallet.data.balance)}</p>}
       </div>
       <Link
         to="/app/transfer"
@@ -57,8 +53,12 @@ function RecentTransactions() {
         </Link>
       </div>
 
-      {transactions.isPending && <p className="text-muted">Memuat transaksi...</p>}
-      {transactions.isError && <ErrorBanner error={transactions.error} onRetry={() => transactions.refetch()} />}
+      {(transactions.isPending || (transactions.isError && transactions.isFetching)) && (
+        <p className="text-muted">Memuat transaksi...</p>
+      )}
+      {transactions.isError && !transactions.isFetching && (
+        <ErrorBanner error={transactions.error} onRetry={() => transactions.refetch()} />
+      )}
       {transactions.data && transactions.data.items.length === 0 && (
         <p className="rounded-card border border-line bg-surface p-5 text-muted">
           Belum ada transaksi. Minta admin top up atau terima transfer dari teman.

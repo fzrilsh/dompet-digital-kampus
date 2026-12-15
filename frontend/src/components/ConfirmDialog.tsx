@@ -1,8 +1,8 @@
-//Kotak konfirmasi sebelum uang berpindah (wireframe 03b dan 06b)
-//Memakai <dialog> bawaan browser: fokus terkunci di dalam kotak dan bisa ditutup dengan Escape
-//Selama request berjalan (`pending`), kotak tidak bisa ditutup dan tombol konfirmasi nonaktif
+// Kotak konfirmasi sebelum uang berpindah (wireframe 03b dan 06b).
+// Memakai <dialog> bawaan browser: fokus terkunci di dalam kotak dan bisa ditutup dengan Escape.
+// Selama request berjalan (`pending`), kotak tidak bisa ditutup dan tombol konfirmasi nonaktif.
 
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 export interface ConfirmRow {
   label: string
@@ -21,6 +21,7 @@ interface Props {
 
 export function ConfirmDialog({ open, title, rows, confirmLabel, pending, onConfirm, onCancel }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
 
   useEffect(() => {
     const dialog = ref.current
@@ -32,7 +33,7 @@ export function ConfirmDialog({ open, title, rows, confirmLabel, pending, onConf
   return (
     <dialog
       ref={ref}
-      aria-labelledby="confirm-dialog-title"
+      aria-labelledby={titleId}
       // Escape: tutup kotak, kecuali sedang memproses
       onCancel={(event) => {
         event.preventDefault()
@@ -41,7 +42,7 @@ export function ConfirmDialog({ open, title, rows, confirmLabel, pending, onConf
       className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-card border border-line bg-surface p-0 text-ink"
     >
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-        <h2 id="confirm-dialog-title" className="text-title font-semibold">
+        <h2 id={titleId} className="text-title font-semibold">
           {title}
         </h2>
         <button
