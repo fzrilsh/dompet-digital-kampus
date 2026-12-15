@@ -55,6 +55,578 @@
           "code"
         ]
       },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "USER",
+          "ADMIN"
+        ]
+      },
+      "TransactionType": {
+        "type": "string",
+        "enum": [
+          "TRANSFER",
+          "TOPUP"
+        ]
+      },
+      "Direction": {
+        "type": "string",
+        "enum": [
+          "IN",
+          "OUT"
+        ]
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
+          },
+          "username": {
+            "type": "string",
+            "example": "andi"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Andi Pratama"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "fullName",
+          "role"
+        ]
+      },
+      "UserSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
+          },
+          "username": {
+            "type": "string",
+            "example": "kantin"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Kantin Kampus"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "fullName"
+        ]
+      },
+      "InitiatorSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
+          },
+          "username": {
+            "type": "string",
+            "example": "andi"
+          }
+        },
+        "required": [
+          "id",
+          "username"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "example": "andi"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 72,
+            "example": "User123!"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-10T03:15:00.000Z"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        },
+        "required": [
+          "accessToken",
+          "expiresAt",
+          "user"
+        ]
+      },
+      "Wallet": {
+        "type": "object",
+        "properties": {
+          "walletId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
+          },
+          "balance": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 150000
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-10T03:15:00.000Z"
+          }
+        },
+        "required": [
+          "walletId",
+          "balance",
+          "updatedAt"
+        ]
+      },
+      "TransferRequest": {
+        "type": "object",
+        "properties": {
+          "recipientUserId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000000,
+            "example": 15000
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 140,
+            "example": "Nasi goreng"
+          }
+        },
+        "required": [
+          "recipientUserId",
+          "amount"
+        ]
+      },
+      "TransferResponse": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "TRANSFER"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "example": 15000
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Nasi goreng"
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "senderBalanceAfter": {
+            "type": "integer",
+            "example": 135000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-10T03:15:00.000Z"
+          }
+        },
+        "required": [
+          "transactionId",
+          "type",
+          "amount",
+          "note",
+          "recipient",
+          "senderBalanceAfter",
+          "createdAt"
+        ]
+      },
+      "MyTransaction": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
+          },
+          "type": {
+            "$ref": "#/components/schemas/TransactionType"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "amount": {
+            "type": "integer",
+            "example": 15000
+          },
+          "counterparty": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Nasi goreng"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-10T03:15:00.000Z"
+          }
+        },
+        "required": [
+          "transactionId",
+          "type",
+          "direction",
+          "amount",
+          "counterparty",
+          "note",
+          "createdAt"
+        ]
+      },
+      "AdminUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
+          },
+          "username": {
+            "type": "string",
+            "example": "andi"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Andi Pratama"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "balance": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "example": 135000
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "fullName",
+          "role",
+          "isActive",
+          "balance"
+        ]
+      },
+      "TopupRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 10000000,
+            "example": 200000
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 140,
+            "example": "Setor tunai loket"
+          }
+        },
+        "required": [
+          "userId",
+          "amount"
+        ]
+      },
+      "TopupResponse": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "TOPUP"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "example": 200000
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Setor tunai loket"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "balanceAfter": {
+            "type": "integer",
+            "example": 335000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-10T03:15:00.000Z"
+          }
+        },
+        "required": [
+          "transactionId",
+          "type",
+          "amount",
+          "note",
+          "user",
+          "balanceAfter",
+          "createdAt"
+        ]
+      },
+      "AdminTransaction": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
+          },
+          "type": {
+            "$ref": "#/components/schemas/TransactionType"
+          },
+          "amount": {
+            "type": "integer",
+            "example": 15000
+          },
+          "sender": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receiver": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "initiatedBy": {
+            "$ref": "#/components/schemas/InitiatorSummary"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Nasi goreng"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-10T03:15:00.000Z"
+          }
+        },
+        "required": [
+          "transactionId",
+          "type",
+          "amount",
+          "sender",
+          "receiver",
+          "initiatedBy",
+          "note",
+          "createdAt"
+        ]
+      },
+      "PagedMyTransactions": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyTransaction"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 20
+          },
+          "totalItems": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 2
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ]
+      },
+      "PagedAdminUsers": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUser"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 20
+          },
+          "totalItems": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 2
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ]
+      },
+      "PagedAdminTransactions": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminTransaction"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "example": 20
+          },
+          "totalItems": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 2
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages"
+        ]
+      },
       "Health": {
         "type": "object",
         "properties": {
@@ -77,11 +649,797 @@
           "status",
           "database"
         ]
+      },
+      "IdempotencyKey": {
+        "type": "string",
+        "format": "uuid",
+        "description": "UUID v4 unik per aksi mutasi untuk menjamin idempotency.",
+        "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
       }
     },
-    "parameters": {}
+    "parameters": {
+      "IdempotencyKey": {
+        "schema": {
+          "$ref": "#/components/schemas/IdempotencyKey"
+        },
+        "required": true,
+        "description": "UUID v4 unik per aksi mutasi untuk menjamin idempotency.",
+        "name": "Idempotency-Key",
+        "in": "header"
+      }
+    }
   },
   "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login dan terbitkan JWT (E1)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input login tidak valid (VALIDATION_ERROR)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Username, password salah, atau akun nonaktif (INVALID_CREDENTIALS)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Profil akun yang sedang login (E2)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data akun terautentikasi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak ada, tidak valid, atau kedaluwarsa (UNAUTHENTICATED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/wallet": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "summary": "Saldo dompet akun USER (E3)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saldo dompet pengguna",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Wallet"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid (UNAUTHENTICATED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role bukan USER (FORBIDDEN)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dompet belum ditemukan (WALLET_NOT_FOUND)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/recipients": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "summary": "Daftar calon penerima transfer aktif role USER (E4)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 50,
+              "description": "Kata kunci awal username atau bagian dari fullName (maks. 50 karakter).",
+              "example": "kan"
+            },
+            "required": false,
+            "description": "Kata kunci awal username atau bagian dari fullName (maks. 50 karakter).",
+            "name": "search",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Maksimal 10 calon penerima urut username ascending",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserSummary"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query search melebihi 50 karakter (VALIDATION_ERROR)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid (UNAUTHENTICATED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role bukan USER (FORBIDDEN)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/transfers": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "summary": "Kirim saldo ke pengguna lain dengan Idempotency-Key (E5)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replay request idempotent dengan key dan payload yang sama",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "Bernilai true saat respons berasal dari replay idempotency.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Transfer baru berhasil diproses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Header Idempotency-Key hilang (IDEMPOTENCY_KEY_MISSING), payload tidak valid (VALIDATION_ERROR), atau transfer ke diri sendiri (SELF_TRANSFER)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid (UNAUTHENTICATED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role bukan USER atau akun pengirim tidak aktif (FORBIDDEN)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Penerima tidak ditemukan, nonaktif, atau bukan USER (RECIPIENT_NOT_FOUND)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Saldo tidak cukup (INSUFFICIENT_BALANCE) atau key dipakai ulang dengan isi berbeda (IDEMPOTENCY_KEY_REUSED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan server atau simulasi kegagalan; saldo di-rollback (INTERNAL_ERROR)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/transactions": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "summary": "Riwayat transaksi dompet milik sendiri (E6)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "description": "Nomor halaman (mulai dari 1).",
+              "example": 1
+            },
+            "required": false,
+            "description": "Nomor halaman (mulai dari 1).",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "Jumlah item per halaman (1 sampai 100).",
+              "example": 20
+            },
+            "required": false,
+            "description": "Jumlah item per halaman (1 sampai 100).",
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar riwayat transaksi berhalaman urut terbaru",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedMyTransactions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parameter paging tidak valid (VALIDATION_ERROR)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid (UNAUTHENTICATED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role bukan USER (FORBIDDEN)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dompet belum ditemukan (WALLET_NOT_FOUND)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Daftar pengguna dan saldonya (E7)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 50,
+              "description": "Kata kunci username atau fullName (maks. 50 karakter).",
+              "example": "andi"
+            },
+            "required": false,
+            "description": "Kata kunci username atau fullName (maks. 50 karakter).",
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "description": "Nomor halaman (mulai dari 1).",
+              "example": 1
+            },
+            "required": false,
+            "description": "Nomor halaman (mulai dari 1).",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "Jumlah item per halaman (1 sampai 100).",
+              "example": 20
+            },
+            "required": false,
+            "description": "Jumlah item per halaman (1 sampai 100).",
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar pengguna beserta saldo (null untuk ADMIN)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedAdminUsers"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query pencarian atau paging tidak valid (VALIDATION_ERROR)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid (UNAUTHENTICATED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role bukan ADMIN (FORBIDDEN)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/topups": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Top up saldo pengguna dengan Idempotency-Key (E8)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replay request idempotent dengan key dan payload yang sama",
+            "headers": {
+              "Idempotent-Replayed": {
+                "description": "Bernilai true saat respons berasal dari replay idempotency.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopupResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Top up baru berhasil diproses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Header Idempotency-Key hilang (IDEMPOTENCY_KEY_MISSING) atau payload tidak valid (VALIDATION_ERROR)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid (UNAUTHENTICATED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role bukan ADMIN (FORBIDDEN)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Target user tidak ditemukan, nonaktif, atau ber-role ADMIN (USER_NOT_FOUND)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Idempotency-Key dipakai ulang untuk payload berbeda (IDEMPOTENCY_KEY_REUSED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/transactions": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Semua transaksi dengan filter tipe, user, dan tanggal WIB (E9)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TransactionType"
+                },
+                {
+                  "description": "Filter jenis transaksi (TRANSFER atau TOPUP)."
+                }
+              ]
+            },
+            "required": false,
+            "description": "Filter jenis transaksi (TRANSFER atau TOPUP).",
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Filter transaksi yang melibatkan userId sebagai pengirim, penerima, atau inisiator.",
+              "example": "6f1c2b7e-8a3d-4f5e-9b1a-2c3d4e5f6a7b"
+            },
+            "required": false,
+            "description": "Filter transaksi yang melibatkan userId sebagai pengirim, penerima, atau inisiator.",
+            "name": "userId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Tanggal awal WIB (YYYY-MM-DD, inklusif).",
+              "example": "2026-12-01"
+            },
+            "required": false,
+            "description": "Tanggal awal WIB (YYYY-MM-DD, inklusif).",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "Tanggal akhir WIB (YYYY-MM-DD, inklusif).",
+              "example": "2026-12-10"
+            },
+            "required": false,
+            "description": "Tanggal akhir WIB (YYYY-MM-DD, inklusif).",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "description": "Nomor halaman (mulai dari 1).",
+              "example": 1
+            },
+            "required": false,
+            "description": "Nomor halaman (mulai dari 1).",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "Jumlah item per halaman (1 sampai 100).",
+              "example": 20
+            },
+            "required": false,
+            "description": "Jumlah item per halaman (1 sampai 100).",
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar semua transaksi berhalaman urut terbaru",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedAdminTransactions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Filter atau paging tidak valid (VALIDATION_ERROR)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau token tidak valid (UNAUTHENTICATED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role bukan ADMIN (FORBIDDEN)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
