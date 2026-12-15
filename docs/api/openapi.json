@@ -307,15 +307,12 @@
             "example": 15000
           },
           "counterparty": {
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/UserSummary"
               },
               {
-                "type": [
-                  "object",
-                  "null"
-                ]
+                "type": "null"
               }
             ]
           },
@@ -474,15 +471,12 @@
             "example": 15000
           },
           "sender": {
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/UserSummary"
               },
               {
-                "type": [
-                  "object",
-                  "null"
-                ]
+                "type": "null"
               }
             ]
           },
@@ -947,7 +941,7 @@
             }
           },
           "400": {
-            "description": "Header Idempotency-Key hilang, payload tidak valid, atau transfer ke diri sendiri",
+            "description": "Header Idempotency-Key hilang (IDEMPOTENCY_KEY_MISSING), payload tidak valid (VALIDATION_ERROR), atau transfer ke diri sendiri (SELF_TRANSFER)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -967,7 +961,7 @@
             }
           },
           "403": {
-            "description": "Role bukan USER (FORBIDDEN)",
+            "description": "Role bukan USER atau akun pengirim tidak aktif (FORBIDDEN)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1082,6 +1076,16 @@
           },
           "403": {
             "description": "Role bukan USER (FORBIDDEN)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Dompet belum ditemukan (WALLET_NOT_FOUND)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1248,7 +1252,7 @@
             }
           },
           "400": {
-            "description": "Header Idempotency-Key hilang atau payload tidak valid",
+            "description": "Header Idempotency-Key hilang (IDEMPOTENCY_KEY_MISSING) atau payload tidak valid (VALIDATION_ERROR)",
             "content": {
               "application/problem+json": {
                 "schema": {
