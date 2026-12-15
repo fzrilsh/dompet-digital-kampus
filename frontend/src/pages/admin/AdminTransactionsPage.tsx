@@ -48,7 +48,7 @@ export function AdminTransactionsPage() {
 
   function handleSelectUser(user: AdminUser | null) {
     setSelectedUser(user)
-    setUserSearchText(user ? `${user.fullName} (${user.username})` : '')
+    setUserSearchText(user ? user.username : '')
     setDraft((prev) => ({ ...prev, userId: user?.id ?? '' }))
     setFilterError(null)
   }
@@ -324,7 +324,15 @@ function TransactionTypePicker({ value, onChange }: TransactionTypePickerProps) 
   const activeLabel = TYPE_OPTIONS.find((opt) => opt.value === value)?.label ?? 'Semua'
 
   return (
-    <div ref={containerRef} className="relative grid min-w-0 gap-1">
+    <div
+      ref={containerRef}
+      onBlur={(event) => {
+        if (!containerRef.current?.contains(event.relatedTarget as Node | null)) {
+          setOpen(false)
+        }
+      }}
+      className="relative grid min-w-0 gap-1"
+    >
       <label htmlFor={buttonId} className="text-sm font-semibold">
         Tipe
       </label>

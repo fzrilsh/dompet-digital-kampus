@@ -65,7 +65,7 @@ export function HistoryPage() {
                     Arah
                   </th>
                   <th scope="col" className="px-4 py-3 font-semibold">
-                    Lawan transaksi
+                    Ke / Dari
                   </th>
                   <th scope="col" className="px-4 py-3 font-semibold">
                     Catatan
@@ -97,8 +97,8 @@ export function HistoryPage() {
                             className="block truncate"
                             title={`${tx.counterparty.fullName} (${tx.counterparty.username})`}
                           >
-                            {tx.counterparty.fullName}{' '}
-                            <span className="text-sm text-muted">({tx.counterparty.username})</span>
+                            {tx.direction === 'IN' ? 'Dari: ' : 'Ke: '}
+                            {tx.counterparty.fullName}
                           </span>
                         ) : (
                           <span className="text-muted">-</span>

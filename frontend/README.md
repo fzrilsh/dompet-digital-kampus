@@ -5,7 +5,7 @@ Status:
 - S-04 (#45): kerangka awal (selesai)
 - FE-01 (#20): login, auth context, route guard, menu per role, tampilan error (kode selesai, belum diuji bersama backend)
 - FE-02 (#21): Dashboard dan Kirim Saldo (kode selesai, belum diuji bersama backend)
-- FE-03 (#22): Riwayat dan semua halaman Admin (belum dikerjakan)
+- FE-03 (#22): Riwayat dan semua halaman Admin (selesai)
 
 Frontend tidak memakai data tiruan (mock). Kode memanggil endpoint sesuai kontrak API lewat `/api`. Backend belum disambungkan ke frontend ini; penyambungan dan pengujiannya dikerjakan di INT-01.
 
@@ -79,11 +79,12 @@ frontend/
    │  ├─ Navbar.tsx          # menu sesuai role
    │  ├─ ErrorBanner.tsx     # kotak error dari parseApiError()
    │  ├─ MoneyText.tsx       # nominal dengan tanda +/- dan warna
-   │  ├─ ConfirmDialog.tsx   # kotak konfirmasi Kirim saldo (wireframe 03b)
-   │  └─ PlaceholderPage.tsx # isi sementara "halaman ini masih kosong"
+   │  ├─ ConfirmDialog.tsx   # kotak konfirmasi Kirim saldo dan Top up (wireframe 03b, 06b)
+   │  ├─ Pagination.tsx      # navigasi halaman untuk tabel PagedResult (E6, E7, E9)
+   │  └─ AdminUserPicker.tsx # pencarian pengguna server-side (E7) untuk Top up dan Semua transaksi
    ├─ utils/
-   │  ├─ format.ts       # formatRupiah(), formatDateTimeWib(), transactionTypeLabel()
-   │  └─ idempotency.ts  # newIdempotencyKey() untuk Kirim saldo
+   │  ├─ format.ts       # formatRupiah(), formatIntegerId(), parseAmount(), formatDateTimeWib(), transactionTypeLabel()
+   │  └─ idempotency.ts  # newIdempotencyKey() untuk Kirim saldo dan Top up
    └─ pages/
       ├─ LoginPage.tsx, ForbiddenPage.tsx, NotFoundPage.tsx
       ├─ user/           # DashboardPage, TransferPage, HistoryPage

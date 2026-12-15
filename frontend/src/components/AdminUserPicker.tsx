@@ -97,7 +97,15 @@ export function AdminUserPicker({
   const hasHintArea = Boolean(error || hint)
 
   return (
-    <div ref={containerRef} className="relative grid min-w-0 gap-1">
+    <div
+      ref={containerRef}
+      onBlur={(event) => {
+        if (!containerRef.current?.contains(event.relatedTarget as Node | null)) {
+          setOpen(false)
+        }
+      }}
+      className="relative grid min-w-0 gap-1"
+    >
       <label htmlFor={inputId} className={labelSize === 'sm' ? 'text-sm font-semibold' : 'font-semibold'}>
         Pengguna
       </label>

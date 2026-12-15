@@ -41,9 +41,7 @@ export function TopupPage() {
   const topup = useCreateTopup()
 
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(preselected)
-  const [userSearchText, setUserSearchText] = useState(
-    preselected ? `${preselected.fullName} (${preselected.username})` : '',
-  )
+  const [userSearchText, setUserSearchText] = useState(preselected ? preselected.username : '')
   const [amountText, setAmountText] = useState('')
   const [note, setNote] = useState('')
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
@@ -63,7 +61,7 @@ export function TopupPage() {
   function handleSelectUser(user: AdminUser | null) {
     if (user?.id !== selectedUser?.id) onFormChange()
     setSelectedUser(user)
-    setUserSearchText(user ? `${user.fullName} (${user.username})` : '')
+    setUserSearchText(user ? user.username : '')
     setFieldErrors((prev) => ({ ...prev, userId: undefined }))
   }
 
