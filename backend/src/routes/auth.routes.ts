@@ -1,10 +1,18 @@
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
 import AuthController from "../controllers/auth.controller.js";
 import { requireAuth } from "../middlewares/auth.middleware.js";
 
-const authRouter = Router();
+export function createAuthRouter(loginRateLimiter?: RequestHandler): Router {
+  const authRouter = Router();
 
-authRouter.post("/login", AuthController.login);
-authRouter.get("/me", requireAuth, AuthController.me);
+  if (loginRateLimiter) {
+    authRouter.post("/login", loginRateLimiter, AuthController.login);
+  } else {
+    authRouter.post("/login", AuthController.login);
+  }
+  authRouter.get("/me", requireAuth, AuthController.me);
 
-export default authRouter;
+  return authRouter;
+}
+
+export default createAuthRouter();
