@@ -4,6 +4,12 @@ import {
   type IFaultInjector,
   NoOpFaultInjector,
 } from "../infrastructure/fault-injector.js";
+import {
+  type IIdempotencyCache,
+  idempotencyCache,
+  safeGetIdempotencyCache,
+  safeSetIdempotencyCache,
+} from "../infrastructure/idempotency-cache.js";
 import { prisma } from "../infrastructure/prisma.js";
 import { AppError } from "../middlewares/error-handler.middleware.js";
 import { isDeadlockError, isUniqueViolation } from "../utils/prisma-error.js";
@@ -96,13 +102,16 @@ function validateTransferInput(input: TransferInput): {
 export class TransferService {
   private readonly db: PrismaClient;
   private readonly defaultFaultInjector: IFaultInjector;
+  private readonly cache: IIdempotencyCache;
 
   constructor(
     db: PrismaClient = prisma,
     defaultFaultInjector: IFaultInjector = new NoOpFaultInjector(),
+    cache: IIdempotencyCache = idempotencyCache,
   ) {
     this.db = db;
     this.defaultFaultInjector = defaultFaultInjector;
+    this.cache = cache;
   }
 
   async transfer(input: TransferInput): Promise<TransferResult> {
@@ -152,6 +161,29 @@ export class TransferService {
       fullName: recipientUser.fullName,
     };
 
+    const cached = await safeGetIdempotencyCache(this.cache, input.senderUserId, input.idempotencyKey);
+    if (cached) {
+      const matchesCachedPayload =
+        cached.type === "TRANSFER" &&
+        cached.recipientWalletId === recipientWalletId &&
+        cached.amount === amount &&
+        cached.note === normalizedNote;
+
+      if (!matchesCachedPayload) {
+        throw new AppError(
+          422,
+          "IDEMPOTENCY_KEY_REUSED",
+          "Idempotency key sudah digunakan",
+          "Idempotency-Key yang sama tidak boleh dipakai untuk penerima, nominal, atau catatan yang berbeda.",
+        );
+      }
+
+      return {
+        replayed: true,
+        data: cached.response,
+      };
+    }
+
     // PostgreSQL aborts an active transaction on the first SQL error (25P02),
     // so P2002 replay lookup and P2034/40P01 deadlock retries must run outside $transaction.
     for (let attempt = 1; attempt <= MAX_DEADLOCK_RETRIES; attempt++) {
@@ -166,17 +198,27 @@ export class TransferService {
           faultInjector: activeFaultInjector,
         });
 
+        const responseData: TransferResponseDto = {
+          transactionId: created.transactionId,
+          type: "TRANSFER",
+          amount: Number(amountBigInt),
+          note: normalizedNote,
+          recipient: recipientDto,
+          senderBalanceAfter: Number(created.senderBalanceAfter),
+          createdAt: created.createdAt.toISOString(),
+        };
+
+        await safeSetIdempotencyCache(this.cache, input.senderUserId, input.idempotencyKey, {
+          type: "TRANSFER",
+          recipientWalletId,
+          amount: Number(amountBigInt),
+          note: normalizedNote,
+          response: responseData,
+        });
+
         return {
           replayed: false,
-          data: {
-            transactionId: created.transactionId,
-            type: "TRANSFER",
-            amount: Number(amountBigInt),
-            note: normalizedNote,
-            recipient: recipientDto,
-            senderBalanceAfter: Number(created.senderBalanceAfter),
-            createdAt: created.createdAt.toISOString(),
-          },
+          data: responseData,
         };
       } catch (err) {
         if (isUniqueViolation(err)) {
@@ -351,17 +393,27 @@ export class TransferService {
       throw new Error("Snapshot sender_balance_after tidak ditemukan untuk replay transaksi.");
     }
 
+    const responseData: TransferResponseDto = {
+      transactionId: existing.id,
+      type: "TRANSFER",
+      amount: Number(existing.amount),
+      note: existing.note,
+      recipient: existing.receiverWallet.user,
+      senderBalanceAfter: Number(existing.senderBalanceAfter),
+      createdAt: existing.createdAt.toISOString(),
+    };
+
+    await safeSetIdempotencyCache(this.cache, params.senderUserId, params.idempotencyKey, {
+      type: "TRANSFER",
+      recipientWalletId: existing.receiverWalletId,
+      amount: Number(existing.amount),
+      note: existing.note,
+      response: responseData,
+    });
+
     return {
       replayed: true,
-      data: {
-        transactionId: existing.id,
-        type: "TRANSFER",
-        amount: Number(existing.amount),
-        note: existing.note,
-        recipient: existing.receiverWallet.user,
-        senderBalanceAfter: Number(existing.senderBalanceAfter),
-        createdAt: existing.createdAt.toISOString(),
-      },
+      data: responseData,
     };
   }
 }

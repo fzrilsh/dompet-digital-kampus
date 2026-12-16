@@ -1,3 +1,9 @@
+import {
+  type IIdempotencyCache,
+  idempotencyCache,
+  safeGetIdempotencyCache,
+  safeSetIdempotencyCache,
+} from "../infrastructure/idempotency-cache.js";
 import { AppError } from "../middlewares/error-handler.middleware.js";
 import AdminRepository from "../repositories/admin.repository.js";
 import { isDeadlock, isUniqueViolation } from "../utils/prisma-error.js";
@@ -8,6 +14,20 @@ import { toPaginatedResponse } from "../validators/pagination.validator.js";
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_DEADLOCK_RETRIES = 3;
 
+export interface TopupResponseDto {
+  transactionId: string;
+  type: "TOPUP";
+  amount: number;
+  note: string | null;
+  user: {
+    id: string;
+    username: string;
+    fullName: string;
+  };
+  balanceAfter: number;
+  createdAt: string;
+}
+
 const replayTopup = async (
   adminId: string,
   idempotencyKey: string,
@@ -15,6 +35,7 @@ const replayTopup = async (
   amount: bigint,
   note: string | null,
   originalError: unknown,
+  cache: IIdempotencyCache,
 ) => {
   const existing = await AdminRepository.findByIdempotencyKey(adminId, idempotencyKey);
 
@@ -41,17 +62,27 @@ const replayTopup = async (
     throw new Error("Snapshot receiver_balance_after tidak ditemukan untuk replay top up.");
   }
 
+  const responseData: TopupResponseDto = {
+    transactionId: existing.id,
+    type: "TOPUP",
+    amount: Number(existing.amount),
+    note: existing.note,
+    user: existing.receiverWallet.user,
+    balanceAfter: Number(existing.receiverBalanceAfter),
+    createdAt: existing.createdAt.toISOString(),
+  };
+
+  await safeSetIdempotencyCache(cache, adminId, idempotencyKey, {
+    type: "TOPUP",
+    receiverWalletId: walletId,
+    amount: Number(existing.amount),
+    note: existing.note,
+    response: responseData,
+  });
+
   return {
     replayed: true,
-    data: {
-      transactionId: existing.id,
-      type: "TOPUP" as const,
-      amount: Number(existing.amount),
-      note: existing.note,
-      user: existing.receiverWallet.user,
-      balanceAfter: Number(existing.receiverBalanceAfter),
-      createdAt: existing.createdAt.toISOString(),
-    },
+    data: responseData,
   };
 };
 
@@ -109,7 +140,12 @@ export class AdminService {
     return toPaginatedResponse(items, page, pageSize, totalItems);
   };
 
-  static createTopup = async (adminId: string, idempotencyKey: string, body: unknown) => {
+  static createTopup = async (
+    adminId: string,
+    idempotencyKey: string,
+    body: unknown,
+    cache: IIdempotencyCache = idempotencyCache,
+  ) => {
     const { userId, amount, note } = topupBodySchema.parse(body);
     const normalizedNote = normalizeNote(note);
     const amountBigInt = BigInt(amount);
@@ -126,6 +162,29 @@ export class AdminService {
 
     const walletId = targetUser.wallet.id;
 
+    const cached = await safeGetIdempotencyCache(cache, adminId, idempotencyKey);
+    if (cached) {
+      const matchesCachedPayload =
+        cached.type === "TOPUP" &&
+        cached.receiverWalletId === walletId &&
+        cached.amount === amount &&
+        cached.note === normalizedNote;
+
+      if (!matchesCachedPayload) {
+        throw new AppError(
+          422,
+          "IDEMPOTENCY_KEY_REUSED",
+          "Idempotency key sudah digunakan",
+          "Idempotency-Key yang sama tidak boleh dipakai untuk pengguna, nominal, atau catatan yang berbeda.",
+        );
+      }
+
+      return {
+        replayed: true,
+        data: cached.response,
+      };
+    }
+
     for (let attempt = 1; attempt <= MAX_DEADLOCK_RETRIES; attempt++) {
       try {
         const created = await AdminRepository.createTopup({
@@ -136,21 +195,31 @@ export class AdminService {
           note: normalizedNote,
         });
 
+        const responseData: TopupResponseDto = {
+          transactionId: created.transactionId,
+          type: "TOPUP",
+          amount,
+          note: normalizedNote,
+          user: { id: targetUser.id, username: targetUser.username, fullName: targetUser.fullName },
+          balanceAfter: Number(created.balanceAfter),
+          createdAt: created.createdAt.toISOString(),
+        };
+
+        await safeSetIdempotencyCache(cache, adminId, idempotencyKey, {
+          type: "TOPUP",
+          receiverWalletId: walletId,
+          amount,
+          note: normalizedNote,
+          response: responseData,
+        });
+
         return {
           replayed: false,
-          data: {
-            transactionId: created.transactionId,
-            type: "TOPUP" as const,
-            amount,
-            note: normalizedNote,
-            user: { id: targetUser.id, username: targetUser.username, fullName: targetUser.fullName },
-            balanceAfter: Number(created.balanceAfter),
-            createdAt: created.createdAt.toISOString(),
-          },
+          data: responseData,
         };
       } catch (err) {
         if (isUniqueViolation(err)) {
-          return replayTopup(adminId, idempotencyKey, walletId, amountBigInt, normalizedNote, err);
+          return replayTopup(adminId, idempotencyKey, walletId, amountBigInt, normalizedNote, err, cache);
         }
 
         if (isDeadlock(err) && attempt < MAX_DEADLOCK_RETRIES) {
