@@ -7,7 +7,9 @@
 //   3. Backend membalas 401 di request mana pun -> hapus token -> <RequireAuth> mengarahkan ke /login,
 //      dan halaman login menampilkan pesan "Sesi berakhir, silakan login lagi" (dari `notice`).
 //   4. Backend membalas 403 -> ke halaman /403.
-
+//   5. Token diganti/dihapus dari tab lain (login akun lain atau logout di tab lain) -> buang cache akun
+//      lama, tanya ulang E2 dengan token baru, lalu kembali ke "/" kalau akunnya berbeda.
+ 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -16,7 +18,7 @@ import * as api from '../api/endpoints'
 import { queryKeys } from '../api/queries'
 import type { Role, User } from '../api/types'
 import { tokenStorage } from './tokenStorage'
-
+ 
 export interface AuthState {
   /**
    * loading       = punya token, sedang mengecek ke backend (E2) siapa pemiliknya
@@ -36,9 +38,9 @@ export interface AuthState {
   login: (username: string, password: string) => Promise<User>
   logout: () => void
 }
-
+ 
 const AuthContext = createContext<AuthState | null>(null)
-
+ 
 // Hook dan fungsi bantu sengaja satu file dengan <AuthProvider> (RENCANA 12.2: auth/AuthContext.tsx)
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAuth(): AuthState {
@@ -46,22 +48,22 @@ export function useAuth(): AuthState {
   if (!auth) throw new Error('useAuth harus dipakai di dalam <AuthProvider>')
   return auth
 }
-
+ 
 /** Halaman utama tiap role. Dipakai oleh "/" , setelah login, dan tombol di halaman 403. */
 // eslint-disable-next-line react-refresh/only-export-components
 export function homePathFor(role: Role): string {
   return role === 'ADMIN' ? '/admin' : '/app'
 }
-
+ 
 /** Pesan yang ditampilkan di halaman login setelah backend membalas 401. */
 export const SESSION_EXPIRED_MESSAGE = 'Sesi berakhir, silakan login lagi'
-
+ 
 /** Data yang dikirim ke halaman /login lewat `<Navigate to="/login" state={...} />`. */
 export interface LoginLocationState {
   /** Alamat yang tadi mau dibuka sebelum diminta login */
   from?: string
 }
-
+ 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -69,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [hasToken, setHasToken] = useState(() => tokenStorage.getToken() !== null)
   // Pesan untuk halaman login, misalnya setelah sesi berakhir (401)
   const [notice, setNotice] = useState<string | null>(null)
-
+ 
   // E2: hanya jalan kalau ada token. Setelah login, datanya sudah diisi langsung (setQueryData),
   // jadi E2 hanya benar-benar dipanggil saat halaman di-refresh.
   const me = useQuery({
@@ -78,7 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     enabled: hasToken,
     staleTime: Infinity,
   })
-
+ 
   /** Hapus token dan semua data milik akun sebelumnya dari cache. */
   const clearSession = useCallback(() => {
     tokenStorage.clear()
@@ -87,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void queryClient.cancelQueries()
     queryClient.clear()
   }, [queryClient])
-
+ 
   const login = useCallback(
     async (username: string, password: string) => {
       const res = await api.login({ username, password })
@@ -101,13 +103,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [queryClient],
   )
-
+ 
   const logout = useCallback(() => {
     clearSession()
     setNotice(null)
     navigate('/login', { replace: true })
   }, [clearSession, navigate])
-
+ 
   // Sambungkan client.ts (Axios) dengan router: apa yang terjadi saat backend membalas 401 atau 403.
   useEffect(() => {
     setUnauthorizedHandler(() => {
@@ -122,7 +124,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setForbiddenHandler(() => {})
     }
   }, [clearSession, navigate])
-
+ 
+  // Login/logout di tab lain mengganti token di localStorage, tapi cache tab ini masih milik akun lama
+  // (E2 staleTime: Infinity). Tanpa ini, tab ini tetap menganggap user lama yang login dan menampilkan
+  // data lama dari cache, padahal request berikutnya sudah memakai token akun lain.
+  useEffect(() => {
+    return tokenStorage.onChangeFromOtherTab(() => {
+      const previousUserId = queryClient.getQueryData<User>(queryKeys.me)?.id
+      void queryClient.cancelQueries()
+      // Hapus semua data akun lama kecuali query E2; E2 di-reset (bukan dihapus) supaya useQuery di atas
+      // langsung mengambil ulang data user dengan token baru.
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== queryKeys.me[0] })
+      const tokenExists = tokenStorage.getToken() !== null
+      setHasToken(tokenExists)
+      setNotice(null)
+      if (!tokenExists) {
+        // Logout di tab lain: <RequireAuth> otomatis membawa ke /login
+        queryClient.removeQueries({ queryKey: queryKeys.me })
+        return
+      }
+      void queryClient.resetQueries({ queryKey: queryKeys.me }).then(() => {
+        const nextUser = queryClient.getQueryData<User>(queryKeys.me)
+        // Akun berganti: halaman yang sedang dibuka milik akun lama, jadi kembali ke beranda akun baru
+        if (nextUser && nextUser.id !== previousUserId) navigate('/', { replace: true })
+      })
+    })
+  }, [queryClient, navigate])
+ 
   const { data: meData, isError: meIsError, isFetching: meIsFetching, error: meError, refetch: refetchMe } = me
   const value = useMemo<AuthState>(() => {
     const base = { notice, login, logout, error: null, retry: () => {} }
@@ -135,6 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { ...base, status: 'error', user: null, error: meError, retry: () => void refetchMe() }
     return { ...base, status: 'loading', user: null }
   }, [hasToken, meData, meIsError, meIsFetching, meError, refetchMe, notice, login, logout])
-
+ 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
+ 
