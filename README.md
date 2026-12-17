@@ -267,9 +267,9 @@ Semua error memakai format `application/problem+json` (ProblemDetails) dengan fi
 |---|---|
 | Repository | https://github.com/fzrilsh/dompet-digital-kampus |
 | Rencana kerja (GitHub Projects) | https://github.com/users/fzrilsh/projects/8 |
-| Dokumen arsitektur (PDF) | (diisi sebelum pengumpulan) |
-| Video demo | (diisi sebelum pengumpulan) |
-| Slide presentasi | (diisi sebelum pengumpulan) |
+| Dokumen arsitektur (PDF) | [`docs/ARSITEKTUR.pdf`](docs/ARSITEKTUR.pdf) |
+| Video demo | https://s.id/Video_ITAT_Kelompok-7 |
+| Slide presentasi | https://s.id/PPT_ITAT_Kelompok-7 |
 
 ## Struktur Repository
 
